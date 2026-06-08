@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>박소이 — p5.js 포트폴리오</title>
+  <style>
+    @font-face { font-family: 'Paperlogy'; src: url('assets/Paperlogy-1Thin.ttf');       font-weight: 100; }
+    @font-face { font-family: 'Paperlogy'; src: url('assets/Paperlogy-2ExtraLight.ttf'); font-weight: 200; }
+    @font-face { font-family: 'Paperlogy'; src: url('assets/Paperlogy-3Light.ttf');      font-weight: 300; }
+    @font-face { font-family: 'Paperlogy'; src: url('assets/Paperlogy-4Regular.ttf');    font-weight: 400; }
+    @font-face { font-family: 'Paperlogy'; src: url('assets/Paperlogy-5Medium.ttf');     font-weight: 500; }
+    @font-face { font-family: 'Paperlogy'; src: url('assets/Paperlogy-6SemiBold.ttf');   font-weight: 600; }
+    @font-face { font-family: 'Paperlogy'; src: url('assets/Paperlogy-7Bold.ttf');       font-weight: 700; }
+    @font-face { font-family: 'Paperlogy'; src: url('assets/Paperlogy-8ExtraBold.ttf');  font-weight: 800; }
+    @font-face { font-family: 'Paperlogy'; src: url('assets/Paperlogy-9Black.ttf');      font-weight: 900; }
+
+    :root {
+      --white:   #FFFFFF;
+      --light:   #F0F0F0;
+      --mid:     #888888;
+      --dark:    #333333;
+      --darkest: #1A1A1A;
+      --pink:    #E8445A;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Paperlogy', sans-serif;
+      background: var(--white);
+      color: var(--darkest);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding: 32px 24px 40px;
+    }
+
+    /* ── 헤더 ── */
+    .site-header {
+      width: 100%;
+      max-width: 900px;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+      border-bottom: 3px solid var(--darkest);
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .site-tag {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--pink);
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      font-size: 42px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+    h1 em { color: var(--pink); font-style: normal; }
+
+    .site-desc {
+      font-size: 15px;
+      font-weight: 300;
+      color: var(--mid);
+      line-height: 1.7;
+      text-align: right;
+    }
+
+    /* ── 2×2 그리드 ── */
+    #projects {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      width: 100%;
+      max-width: 900px;
+      gap: 20px;
+    }
+
+    .cell {
+      background: var(--darkest);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* iframe 미리보기 — 교수님 방식 그대로 */
+    .preview {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+    }
+
+    .preview iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 600px;
+      height: 400px;
+      border: none;
+      transform-origin: top left;
+      /* transform은 JS로 설정 */
+      pointer-events: none;
+    }
+
+    /* ── 카드 하단 ── */
+    .cell-footer {
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-top: 1px solid rgba(255,255,255,0.07);
+    }
+
+    .cell-num {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--pink);
+      margin-bottom: 3px;
+    }
+
+    .cell-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .btn {
+      font-family: 'Paperlogy', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 7px;
+      border: none;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: all 0.15s;
+    }
+
+    .btn-code {
+      background: rgba(255,255,255,0.10);
+      color: #cccccc;
+      border: 1px solid rgba(255,255,255,0.15);
+    }
+    .btn-code:hover {
+      background: var(--pink);
+      color: #ffffff;
+      border-color: var(--pink);
+    }
+
+    /* ── 푸터 ── */
+    .site-footer {
+      width: 100%;
+      max-width: 900px;
+      margin-top: 28px;
+      padding-top: 16px;
+      border-top: 2px solid var(--light);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .site-footer span {
+      font-size: 14px;
+      font-weight: 400;
+      color: var(--mid);
+    }
+
+    .site-footer .dot { color: var(--pink); margin-right: 6px; }
+
+    /* ── 슬라이드 패널 ── */
+    .overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.50);
+      z-index: 100;
+    }
+    .overlay.on { display: block; }
+
+    .panel {
+      position: fixed;
+      top: 0;
+      right: -680px;
+      width: 640px;
+      height: 100vh;
+      background: var(--white);
+      z-index: 101;
+      display: flex;
+      flex-direction: column;
+      transition: right 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+      max-width: 92vw;
+    }
+    .panel.on { right: 0; }
+
+    .panel-top {
+      flex-shrink: 0;
+      padding: 28px 32px 20px;
+      border-bottom: 2px solid var(--light);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .panel-lbl {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--pink);
+      margin-bottom: 6px;
+    }
+
+    .panel-name {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--darkest);
+    }
+
+    .btn-x {
+      font-family: 'Paperlogy', sans-serif;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: none;
+      background: var(--light);
+      font-size: 18px;
+      cursor: pointer;
+      flex-shrink: 0;
+      color: var(--dark);
+      transition: background 0.15s;
+    }
+    .btn-x:hover { background: #fde8ec; color: var(--pink); }
+
+    .panel-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 28px 32px 48px;
+    }
+
+    .sec { margin-bottom: 32px; }
+
+    .sec-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--darkest);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .sec-title::before {
+      content: '';
+      width: 5px;
+      height: 20px;
+      background: var(--pink);
+      border-radius: 3px;
+      flex-shrink: 0;
+      display: block;
+    }
+
+    .sec-desc {
+      font-size: 15px;
+      font-weight: 400;
+      color: var(--dark);
+      line-height: 1.8;
+      margin-bottom: 14px;
+    }
+
+    .codeblock {
+      background: var(--darkest);
+      border-radius: 8px;
+      padding: 18px 20px;
+      overflow-x: auto;
+    }
+    .codeblock pre {
+      font-family: 'Courier New', monospace;
+      font-size: 13px;
+      line-height: 1.6;
+      color: #f0f0f0;
+      white-space: pre;
+      margin: 0;
+    }
+    .kw  { color: #E8445A; }
+    .fn  { color: #78C8FF; }
+    .nm  { color: #FFD670; }
+    .st  { color: #A8E6A3; }
+    .cm  { color: #666666; }
+
+    /* ── 전체화면 모달 ── */
+    .modal-bg {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.85);
+      z-index: 300;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-bg.on { display: flex; }
+
+    .modal-box {
+      position: relative;
+      width: min(880px, 94vw);
+      background: var(--darkest);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 32px 80px rgba(0,0,0,0.6);
+    }
+
+    .modal-header {
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .modal-num {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--pink);
+      margin-bottom: 2px;
+    }
+
+    .modal-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .modal-hint {
+      font-size: 12px;
+      font-weight: 300;
+      color: #888;
+      margin-top: 2px;
+    }
+
+    .btn-modal-x {
+      font-family: 'Paperlogy', sans-serif;
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255,255,255,0.10);
+      font-size: 16px;
+      cursor: pointer;
+      color: #ccc;
+      flex-shrink: 0;
+      transition: background 0.15s;
+    }
+    .btn-modal-x:hover { background: var(--pink); color: #fff; }
+
+    .modal-frame-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 3 / 2;
+      background: #000;
+    }
+
+    .modal-frame-wrap iframe {
+      position: absolute;
+      top: 0; left: 0;
+      width: 600px;
+      height: 400px;
+      border: none;
+      transform-origin: top left;
+    }
+
+    .preview { cursor: pointer; }
+    .preview:hover::after {
+      content: '▶  크게 보기';
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0,0,0,0.45);
+      color: #fff;
+      font-family: 'Paperlogy', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="site-header">
+    <div>
+      <div class="site-tag">p5.js Visual Portfolio</div>
+      <h1>박소이의 <em>작품 모음</em></h1>
+    </div>
+    <p class="site-desc">
+      p5.js로 만든 정적·동적 작품 4점<br>
+      코드 설명 버튼으로 제작 과정 확인
+    </p>
+  </header>
+
+  <!-- 2행 2열: 과제1 | 과제4 / 과제2 | 과제3 -->
+  <main id="projects">
+
+    <div class="cell">
+      <div class="preview" id="wrap1" onclick="openModal(1)">
+        <iframe src="sample1/index.html" id="frame1"></iframe>
+      </div>
+      <div class="cell-footer">
+        <div>
+          <div class="cell-num">01 · Static</div>
+          <div class="cell-title">추상화 그리기</div>
+        </div>
+        <button class="btn btn-code" onclick="openPanel(1)">코드 설명 →</button>
+      </div>
+    </div>
+
+    <div class="cell">
+      <div class="preview" id="wrap4" onclick="openModal(4)">
+        <iframe src="sample4/index.html" id="frame4"></iframe>
+      </div>
+      <div class="cell-footer">
+        <div>
+          <div class="cell-num">04 · Dynamic</div>
+          <div class="cell-title">추상화에 움직임 넣기</div>
+        </div>
+        <button class="btn btn-code" onclick="openPanel(4)">코드 설명 →</button>
+      </div>
+    </div>
+
+    <div class="cell">
+      <div class="preview" id="wrap2" onclick="openModal(2)">
+        <iframe src="sample2/index.html" id="frame2"></iframe>
+      </div>
+      <div class="cell-footer">
+        <div>
+          <div class="cell-num">02 · Static</div>
+          <div class="cell-title">캐리커쳐 그리기</div>
+        </div>
+        <button class="btn btn-code" onclick="openPanel(2)">코드 설명 →</button>
+      </div>
+    </div>
+
+    <div class="cell">
+      <div class="preview" id="wrap3" onclick="openModal(3)">
+        <iframe src="sample3/index.html" id="frame3"></iframe>
+      </div>
+      <div class="cell-footer">
+        <div>
+          <div class="cell-num">03 · Dynamic</div>
+          <div class="cell-title">캐리커쳐에 움직임 넣기</div>
+        </div>
+        <button class="btn btn-code" onclick="openPanel(3)">코드 설명 →</button>
+      </div>
+    </div>
+
+  </main>
+
+  <footer class="site-footer">
+    <span><span class="dot">●</span>20261549 박소이</span>
+    <span>크리에이티브 코딩 · p5.js</span>
+  </footer>
+
+  <!-- 전체화면 모달 -->
+  <div class="modal-bg" id="modal-bg" onclick="closeModal(event)">
+    <div class="modal-box" id="modal-box">
+      <div class="modal-header">
+        <div>
+          <div class="modal-num" id="modal-num"></div>
+          <div class="modal-title" id="modal-title"></div>
+          <div class="modal-hint" id="modal-hint"></div>
+        </div>
+        <button class="btn-modal-x" onclick="closeModal()">✕</button>
+      </div>
+      <div class="modal-frame-wrap" id="modal-frame-wrap">
+        <iframe id="modal-frame" src="about:blank"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- 슬라이드 패널 -->
+  <div class="overlay" id="overlay" onclick="closePanel()"></div>
+  <div class="panel" id="panel">
+    <div class="panel-top">
+      <div>
+        <div class="panel-lbl" id="plbl"></div>
+        <div class="panel-name" id="pname"></div>
+      </div>
+      <button class="btn-x" onclick="closePanel()">✕</button>
+    </div>
+    <div class="panel-scroll" id="pscroll"></div>
+  </div>
+
+  <script>
+    // ── iframe 스케일 ──
+    function scaleFrames() {
+      [1, 2, 3, 4].forEach(function(n) {
+        var wrap = document.getElementById('wrap' + n);
+        var fr   = document.getElementById('frame' + n);
+        var w    = wrap.clientWidth;
+        var h    = wrap.clientHeight;
+        var scale = Math.min(w / 600, h / 400);
+        fr.style.transform = 'scale(' + scale + ')';
+      });
+    }
+    window.addEventListener('load',   scaleFrames);
+    window.addEventListener('resize', scaleFrames);
+
+    // ── 전체화면 모달 ──
+    var MODAL_INFO = {
+      1: { num: '01 · Static',  title: '추상화 그리기',          hint: '',                                         src: 'sample1/index.html' },
+      2: { num: '02 · Static',  title: '캐리커쳐 그리기',        hint: '',                                         src: 'sample2/index.html' },
+      3: { num: '03 · Dynamic', title: '캐리커쳐에 움직임 넣기', hint: '드래그로 기울이기 · b 홍조 · g 안경 토글', src: 'sample3/index.html' },
+      4: { num: '04 · Dynamic', title: '추상화에 움직임 넣기',   hint: '',                                         src: 'sample4/index.html' }
+    };
+
+    function scaleModalFrame() {
+      var wrap  = document.getElementById('modal-frame-wrap');
+      var frame = document.getElementById('modal-frame');
+      var scale = wrap.clientWidth / 600;
+      frame.style.transform = 'scale(' + scale + ')';
+      wrap.style.height = (400 * scale) + 'px';
+    }
+
+    function openModal(num) {
+      var info = MODAL_INFO[num];
+      document.getElementById('modal-num').textContent   = info.num;
+      document.getElementById('modal-title').textContent = info.title;
+      document.getElementById('modal-hint').textContent  = info.hint;
+      document.getElementById('modal-frame').src = info.src;
+      document.getElementById('modal-bg').classList.add('on');
+      setTimeout(scaleModalFrame, 50);
+      window.addEventListener('resize', scaleModalFrame);
+    }
+
+    function closeModal(e) {
+      // 박스 내부 클릭은 무시
+      if (e && document.getElementById('modal-box').contains(e.target)) return;
+      document.getElementById('modal-bg').classList.remove('on');
+      document.getElementById('modal-frame').src = 'about:blank';
+      window.removeEventListener('resize', scaleModalFrame);
+    }
+
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') {
+        closeModal();
+        closePanel();
+      }
+    });
+
+    // ── 패널 데이터 ──
+    var DATA = {
+      1: {
+        lbl: 'Assignment 01 · Static',
+        name: '추상화 그리기',
+        secs: [
+          {
+            t: '기본 구조 — setup() 과 draw()',
+            d: 'p5.js 스케치는 두 함수로 구성돼요. setup()은 시작할 때 딱 한 번 실행되어 캔버스를 만들고, draw()는 초당 60번씩 반복되며 화면을 그려요. 정적 작품은 draw() 안 내용이 항상 같아서 화면이 변하지 않아요.',
+            c: 'function setup() {\n  createCanvas(600, 400);\n}\n\nfunction draw() {\n  background(15, 15, 30); // RGB 어두운 남색\n  // 이후 도형을 위→아래 순서로 그림\n}'
+          },
+          {
+            t: '그라데이션 배경',
+            d: 'p5.js에는 그라데이션 함수가 없어요. 색이 다른 rect()를 여러 겹 쌓는 방식으로 그라데이션처럼 보이게 했어요. 위에서 아래로 갈수록 밝아지는 색을 5단계로 나눴어요.',
+            c: 'noStroke();\nfill(10, 10, 30);      // 가장 어두운 위\nrect(0, 0, 600, 80);\nfill(60, 60, 120);     // 중간\nrect(0, 160, 600, 80);\nfill(130, 130, 220);   // 가장 밝은 아래\nrect(0, 320, 600, 80);'
+          },
+          {
+            t: '반투명 원 (Alpha)',
+            d: 'fill()의 네 번째 숫자가 투명도(Alpha)예요. 0이면 완전 투명, 255면 불투명이에요. 두 원이 겹치는 부분에서 자연스러운 혼색 효과가 생겨요.',
+            c: 'fill(60, 120, 200, 120); // 파란색, 반투명\ncircle(150, 200, 250);\n\nfill(200, 80, 120, 120); // 빨간색, 반투명\ncircle(450, 200, 250);   // 겹친 부분 혼색됨'
+          },
+          {
+            t: '원호 그리기 (arc)',
+            d: 'arc()의 마지막 두 인자가 시작 각도와 끝 각도예요. PI = 180°, TWO_PI = 360°예요. noFill()로 채우기를 끄면 선만 남아요.',
+            c: 'noFill();\nstroke(240, 200, 80);\nstrokeWeight(5);\narc(300, 200, 300, 300, 0, PI);      // 아래 반원\n\nstroke(0, 200, 255);\narc(300, 200, 200, 200, PI, TWO_PI); // 위 반원'
+          }
+        ]
+      },
+      2: {
+        lbl: 'Assignment 02 · Static',
+        name: '캐리커쳐 그리기',
+        secs: [
+          {
+            t: '굵은 선으로 얼굴·목 표현',
+            d: 'strokeWeight를 아주 크게 준 line()으로 얼굴과 목을 그렸어요. 선 끝이 자동으로 둥글게 처리되어 두꺼운 타원처럼 보여요.',
+            c: 'stroke("#F2DABA");\nstrokeWeight(80);\nline(300, 180, 300, 350); // 굵은 선 = 목\n\nstroke("#FFEED7");\nstrokeWeight(200);        // 매우 굵음 = 얼굴\nline(300, 150, 300, 200);'
+          },
+          {
+            t: '자유형 다각형 (beginShape)',
+            d: 'beginShape() ~ endShape() 사이에 vertex()로 꼭짓점을 하나씩 찍어 복잡한 모양을 만들어요. 머리카락 윤곽선에 사용했어요.',
+            c: 'fill("#404040");\nbeginShape();\n  vertex(300, 67);\n  vertex(260, 143);\n  vertex(208, 200);\n  // ... 더 많은 꼭짓점\n  vertex(300, 67); // 시작점 = 닫힘\nendShape();'
+          },
+          {
+            t: '눈 · 눈동자 · 속눈썹',
+            d: '흰자는 ellipse(), 눈동자는 strokeWeight(25)의 point()로 표현했어요. 굵은 점이 동공처럼 보여요. 짧은 line() 여러 개가 속눈썹이에요.',
+            c: 'fill(250);\nellipse(255, 173, 50, 50); // 흰자\n\nline(357, 197, 361, 202);  // 속눈썹\n\nstrokeWeight(25);\npoint(255, 173); // 눈동자 = 굵은 점'
+          },
+          {
+            t: '기울어진 사각형 (quad)',
+            d: 'quad()는 꼭짓점 4개를 직접 지정해요. rect()와 달리 기울어진 형태도 가능해서 안경테 표현에 사용했어요.',
+            c: 'noFill();\nstroke(0);\nstrokeWeight(4);\nquad(309, 144, 318, 205, 377, 205, 386, 144); // 오른쪽\nquad(291, 144, 282, 205, 223, 205, 214, 144); // 왼쪽\nstrokeWeight(7);\nline(386, 144, 214, 144); // 코받침'
+          }
+        ]
+      },
+      3: {
+        lbl: 'Assignment 03 · Dynamic',
+        name: '캐리커쳐에 움직임 넣기',
+        secs: [
+          {
+            t: '전역 변수로 상태 관리',
+            d: 'setup()과 draw() 바깥에서 선언한 변수는 모든 함수에서 공유돼요. 기울기·안경·홍조처럼 여러 프레임에 걸쳐 유지해야 하는 상태 값을 저장해요.',
+            c: 'let angle = 0;          // 현재 기울기 각도\nlet showGlasses = true; // 안경 표시 여부\nlet showBlush = false;  // 홍조 표시 여부'
+          },
+          {
+            t: '마우스 드래그 → 기울기 (map + lerp)',
+            d: 'map()은 값의 범위를 변환해요. 마우스 X(0~600)를 각도(-0.05~0.05 라디안)로 바꿔요. lerp()는 현재값에서 목표값으로 조금씩 이동해 부드러운 애니메이션을 만들어요.',
+            c: 'if (mouseIsPressed) {\n  let t = map(mouseX, 0, width, -0.05, 0.05);\n  angle = lerp(angle, t, 0.1); // 10%씩 이동\n} else {\n  angle = lerp(angle, 0, 0.1); // 손 떼면 복귀\n}'
+          },
+          {
+            t: 'push / rotate / pop',
+            d: 'push() ~ pop() 사이의 변환은 그 안 도형에만 적용돼요. 목 위치를 기준점으로 translate() 후 rotate()하면 고개를 기울이는 것처럼 보여요.',
+            c: 'push();\ntranslate(300, 300);   // 회전 기준 = 목\nrotate(angle);\ntranslate(-300, -300); // 좌표 복구\n\n// 여기 도형들만 기울어짐\n\npop();'
+          },
+          {
+            t: '눈동자 마우스 추적 (constrain + map)',
+            d: 'constrain()으로 마우스가 캔버스 밖으로 나가도 눈동자가 흰자를 벗어나지 않아요. map()으로 이동 거리를 ±5px로 압축해요.',
+            c: 'let mX = map(constrain(mouseX, 0, 600), 0, width,  -5, 5);\nlet mY = map(constrain(mouseY, 0, 400), 0, height, -5, 5);\n\nstrokeWeight(25);\npoint(255 + mX, 173 + mY);\npoint(345 + mX, 173 + mY);'
+          },
+          {
+            t: '키보드 이벤트 (keyPressed)',
+            d: 'keyPressed()는 키를 누를 때마다 자동으로 호출돼요. ! 연산자로 true ↔ false를 토글해요.',
+            c: 'function keyPressed() {\n  if (key === "b") showBlush   = !showBlush;\n  if (key === "g") showGlasses = !showGlasses;\n  if (key === "s") saveGif("박소이", 10);\n}'
+          }
+        ]
+      },
+      4: {
+        lbl: 'Assignment 04 · Dynamic',
+        name: '추상화에 움직임 넣기',
+        secs: [
+          {
+            t: 'HSB 컬러 모드',
+            d: 'colorMode(HSB)로 바꾸면 색을 색조(Hue 0~360)·채도·밝기로 지정해요. 색조 숫자만 조금 바꿔도 색이 크게 달라져서 시간에 따른 색 변화에 편리해요.',
+            c: 'function setup() {\n  createCanvas(600, 400);\n  colorMode(HSB, 360, 100, 100, 100);\n  // 색조 / 채도 / 밝기 / 투명 최대값 설정\n}'
+          },
+          {
+            t: 'sin()으로 물결 애니메이션',
+            d: 'sin()은 -1에서 1 사이를 부드럽게 오가요. frameCount(누적 프레임 수)에 작은 값을 곱해 천천히 변하게 하면 시간에 따라 출렁이는 wave 변수가 만들어져요.',
+            c: 'let wave = sin(frameCount * 0.02);\n// wave = -1 ~ 1 사이를 계속 반복\n\ncircle(150, 200, 250 + wave * 20); // 크기 진동\ntranslate(0, wave * 8);            // 위아래 이동'
+          },
+          {
+            t: '색조(Hue) 시간 변화',
+            d: '색조 값에 wave를 곱해 더하면 색이 시간에 따라 출렁여요. wave 범위가 -1~1이므로 × 40을 곱하면 ±40도 범위로 변해요.',
+            c: 'let colorB = 240;     // 기본 색조: 파랑 계열\ncolorB += wave * 40; // 시간에 따라 ±40 변동\n\nfill(colorB, 85, 10); // 배경 색조가 계속 바뀜'
+          },
+          {
+            t: 'push / translate로 그룹 이동',
+            d: 'push() ~ pop() 안에서 translate()를 쓰면 이후 도형이 한꺼번에 이동해요. 도형마다 wave를 더하는 번거로움 없이 그룹 전체를 흔들어요.',
+            c: 'push();\ntranslate(wave * 5, wave * 15); // 그룹 통째로\nfill(195 + wave * 10, 60, 100, 78);\nquad(500, 250, 580, 280, 550, 360, 470, 330);\npop();'
+          }
+        ]
+      }
+    };
+
+    // ── 간단한 코드 하이라이팅 ──
+    function highlight(code) {
+      var s = code
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+      // 주석
+      s = s.replace(/(\/\/[^\n]*)/g, '<span class="cm">$1</span>');
+      // 문자열 (이미 &quot;로 변환된 것 처리)
+      s = s.replace(/"([^"]*)"/g, '<span class="st">"$1"</span>');
+      // 키워드
+      s = s.replace(/\b(function|let|const|var|if|else|return|true|false)\b/g, '<span class="kw">$1</span>');
+      // p5 함수
+      s = s.replace(/\b(setup|draw|createCanvas|background|fill|noFill|stroke|noStroke|strokeWeight|strokeJoin|circle|ellipse|rect|arc|line|point|triangle|quad|beginShape|endShape|vertex|push|pop|translate|rotate|map|lerp|constrain|sin|colorMode|frameCount|mouseX|mouseY|mouseIsPressed|keyPressed|key|saveGif|PI|TWO_PI|width|height)\b/g, '<span class="fn">$1</span>');
+      // 숫자
+      s = s.replace(/\b(\d+\.?\d*)\b/g, '<span class="nm">$1</span>');
+      return s;
+    }
+
+    // ── 패널 열기/닫기 ──
+    function openPanel(num) {
+      var d = DATA[num];
+      document.getElementById('plbl').textContent  = d.lbl;
+      document.getElementById('pname').textContent = d.name;
+
+      var html = d.secs.map(function(s) {
+        return '<div class="sec">'
+          + '<div class="sec-title">' + s.t + '</div>'
+          + '<p class="sec-desc">' + s.d + '</p>'
+          + '<div class="codeblock"><pre>' + highlight(s.c) + '</pre></div>'
+          + '</div>';
+      }).join('');
+
+      var scroll = document.getElementById('pscroll');
+      scroll.innerHTML = html;
+      scroll.scrollTop = 0;
+
+      document.getElementById('overlay').classList.add('on');
+      document.getElementById('panel').classList.add('on');
+    }
+
+    function closePanel() {
+      document.getElementById('overlay').classList.remove('on');
+      document.getElementById('panel').classList.remove('on');
+    }
+
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') closePanel();
+    });
+  </script>
+
+</body>
+</html>
